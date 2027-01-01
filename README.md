@@ -4,6 +4,8 @@
 
 ### A simple meter for every AI tool.
 
+<p align="center"><strong>Landing page:</strong> <a href="https://meterly-ai.pages.dev">meterly-ai.pages.dev</a> &nbsp;|&nbsp; <strong>Download:</strong> <a href="https://github.com/MDOmarMakki/meterly/releases/download/v0.1.0/meterly-v0.1.0.zip">meterly-v0.1.0.zip</a></p>
+
 A free, local-first dashboard to track how you use ChatGPT, Gemini, Perplexity, Claude, Muse, DeepSeek and Grok, what each subscription costs, which AI gives real value, and which paid plan is quietly wasting money.
 
 ![Dashboard desktop](docs/screenshots/dashboard-desktop.png)
@@ -62,6 +64,7 @@ app.js              App logic, local storage, charts, import, export, sync clien
 assets/logo.svg     Product logo
 assets/icons/       Provider icons, used only to identify each service
 sync-worker/        Optional Cloudflare Worker plus D1 encrypted sync backend
+landing/            Landing page source, live at meterly-ai.pages.dev
 docs/screenshots/   Dashboard previews
 ```
 
