@@ -1,0 +1,1 @@
+{"author":"MD Omar Makki, maintained by Tech Makki","description":"Free local-first AI usage and cost dashboard. A simple meter for every AI tool.","license":"AGPL-3.0-only","name":"meterly","private":true,"scripts":{"check":"node --check app.js && node --check sync-worker/worker.js","serve":"python3 -m http.server 4173"},"version":"0.1.0"}

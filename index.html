@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meterly. A simple meter for every AI tool.</title>
+<meta name="description" content="Free local-first dashboard to track ChatGPT, Gemini, Perplexity, Claude, Muse, DeepSeek and Grok usage and cost. Created by MD Omar Makki, maintained by Tech Makki.">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <img src="assets/logo.svg" alt="Meterly logo" class="brand-logo">
+      <div>
+        <strong>Meterly</strong>
+        <span>A simple meter for every AI tool.</span>
+      </div>
+    </div>
+    <nav class="nav" aria-label="Main">
+      <button class="nav-btn active" data-view="overview"><span class="nav-ic">◈</span>Overview</button>
+      <button class="nav-btn" data-view="providers"><span class="nav-ic">▦</span>Providers</button>
+      <button class="nav-btn" data-view="activity"><span class="nav-ic">☰</span>Activity</button>
+      <button class="nav-btn" data-view="insights"><span class="nav-ic">✦</span>Insights</button>
+      <button class="nav-btn" data-view="sync"><span class="nav-ic">⇅</span>Sync</button>
+      <button class="nav-btn" data-view="settings"><span class="nav-ic">⚙</span>Settings</button>
+    </nav>
+    <div class="side-card">
+      <span class="pill pill-green" id="sideMode">Local mode</span>
+      <p>Your data stays on this device unless you turn on sync yourself.</p>
+      <button class="btn btn-soft btn-block" data-goto="activity">+ Log usage</button>
+    </div>
+    <footer class="credit">
+      Created by <a href="https://mdomarmakki.com" target="_blank" rel="noopener">MD Omar Makki</a><br>
+      Maintained by <a href="https://techmakki.com" target="_blank" rel="noopener">Tech Makki</a><br>
+      <a href="https://omarmakki.com" target="_blank" rel="noopener">OmarMakki.Com</a>
+    </footer>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1 id="pageTitle">Overview</h1>
+        <p id="pageSub">Your AI spend, use and value in one calm dashboard.</p>
+      </div>
+      <div class="top-actions">
+        <span class="pill pill-demo" id="demoPill">Demo data</span>
+        <button class="btn btn-primary" data-goto="activity">+ Log usage</button>
+      </div>
+    </header>
+
+    <section class="view active" id="view-overview">
+      <div class="stats-grid" id="statsGrid"></div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h2>Last 14 days</h2><span class="muted">Uses per day</span></div>
+          <div class="chart" id="dayChart" role="img" aria-label="Bar chart of uses in the last 14 days"></div>
+          <div class="chart-labels"><span>14 days ago</span><span>Today</span></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Budget</h2><span class="muted" id="budgetLabel"></span></div>
+          <div class="budget-ring-wrap">
+            <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+              <circle cx="60" cy="60" r="50" class="ring-bg"></circle>
+              <circle cx="60" cy="60" r="50" class="ring-fg" id="budgetRing"></circle>
+            </svg>
+            <div class="ring-center"><strong id="budgetPct">0%</strong><span>of budget</span></div>
+          </div>
+          <p class="muted center" id="nextRenewal"></p>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h2>Provider share</h2><span class="muted">Share of all uses</span></div>
+          <div id="providerShare"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Task categories</h2><span class="muted">Where AI helps you</span></div>
+          <div id="taskChart"></div>
+        </div>
+      </div>
+      <div class="card note-card">
+        <strong>Honest numbers.</strong>
+        <span>Website subscriptions do not give exact token data. Web entries are marked approx. API entries can be exact when you enter real token and cost values.</span>
+      </div>
+    </section>
+
+    <section class="view" id="view-providers">
+      <div class="card">
+        <div class="card-head"><h2>Your AI providers</h2><span class="muted">Edit price, renewal and limit for each plan</span></div>
+        <div class="provider-grid" id="providerGrid"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Add or edit subscription</h2></div>
+        <form id="providerForm" class="form-grid">
+          <label>Provider
+            <select id="pfProvider" required></select>
+          </label>
+          <label>Plan name
+            <input id="pfPlan" type="text" placeholder="Plus, Pro, Advanced, Free">
+          </label>
+          <label>Price per month, USD
+            <input id="pfPrice" type="number" min="0" step="0.01" required>
+          </label>
+          <label>Renewal date
+            <input id="pfRenewal" type="date">
+          </label>
+          <label>Limit used, percent
+            <input id="pfLimit" type="number" min="0" max="100" step="1">
+          </label>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save subscription</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="view" id="view-activity">
+      <div class="card">
+        <div class="card-head"><h2>Quick log</h2><span class="muted">Takes ten seconds after a task</span></div>
+        <form id="activityForm" class="form-grid">
+          <label>Provider
+            <select id="afProvider" required></select>
+          </label>
+          <label>Task type
+            <select id="afTask">
+              <option>Coding</option><option>Writing</option><option>Research</option>
+              <option>Image</option><option>Marketing</option><option>Study</option>
+              <option>Business</option><option>Other</option>
+            </select>
+          </label>
+          <label>Project
+            <input id="afProject" type="text" placeholder="Project name">
+          </label>
+          <label>Minutes saved
+            <input id="afMinutes" type="number" min="0" step="1" value="15">
+          </label>
+          <label>Useful rating, 1 to 5
+            <input id="afRating" type="number" min="1" max="5" step="1" value="4" required>
+          </label>
+          <label>Source
+            <select id="afSource">
+              <option value="web">Web, approx</option>
+              <option value="api">API, exact</option>
+            </select>
+          </label>
+          <label>Cost, USD, optional
+            <input id="afCost" type="number" min="0" step="0.0001" placeholder="API cost if known">
+          </label>
+          <label>Tokens, optional
+            <input id="afTokens" type="number" min="0" step="1" placeholder="API tokens if known">
+          </label>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Add entry</button>
+          </div>
+        </form>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h2>Activity list</h2>
+          <label class="filter-label">Filter
+            <select id="activityFilter"><option value="">All providers</option></select>
+          </label>
+        </div>
+        <div id="activityList"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-insights">
+      <div class="stats-grid" id="insightGrid"></div>
+      <div class="card">
+        <div class="card-head"><h2>Recommendations</h2><span class="muted">Simple rules based on your own data</span></div>
+        <div id="recommendations"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-sync">
+      <div class="card">
+        <div class="card-head"><h2>Sync</h2><span class="pill pill-green" id="syncStatus">Local mode, not connected</span></div>
+        <p class="muted">Local mode is the default and needs no account and no domain. No hosted sync endpoint is provided by default. Optional sync is self-hosted in your own separate free Cloudflare account, using a Worker on a workers.dev address with a D1 database. No custom domain is needed. Data is encrypted in your browser with AES-GCM before it is sent. The server stores ciphertext only. Prompts and code are never collected.</p>
+        <form id="syncForm" class="form-grid">
+          <label>Worker endpoint URL
+            <input id="syncEndpoint" type="url" placeholder="https://meterly-sync.your-name.workers.dev">
+          </label>
+          <label>Sync passphrase
+            <input id="syncPass" type="password" autocomplete="off" placeholder="Long passphrase, never sent to server">
+          </label>
+          <div class="form-actions wrap">
+            <button type="button" class="btn btn-soft" id="syncTest">Test connection</button>
+            <button type="button" class="btn btn-primary" id="syncPush">Push encrypted data</button>
+            <button type="button" class="btn btn-soft" id="syncPull">Pull and replace local</button>
+          </div>
+        </form>
+        <p class="muted" id="syncMsg">Not connected until you deploy the worker in the sync-worker folder and enter its endpoint here. If you lose the passphrase, synced data cannot be recovered.</p>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Free sync setup, short version</h2></div>
+        <ol class="steps">
+          <li>Use your own separate free Cloudflare account. No custom domain is needed.</li>
+          <li>Create a D1 database named meterly-sync.</li>
+          <li>Copy sync-worker/wrangler.toml.example to wrangler.toml and add your database id.</li>
+          <li>Run the schema, then deploy with Wrangler. You get a workers.dev URL.</li>
+          <li>Paste that URL above, choose a long passphrase, then push.</li>
+        </ol>
+        <p class="muted">Full steps are in sync-worker/README.md in the project folder.</p>
+      </div>
+    </section>
+
+    <section class="view" id="view-settings">
+      <div class="card">
+        <div class="card-head"><h2>Settings and data</h2></div>
+        <form id="settingsForm" class="form-grid">
+          <label>Monthly AI budget, USD
+            <input id="budgetInput" type="number" min="0" step="1">
+          </label>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save budget</button>
+          </div>
+        </form>
+        <hr>
+        <div class="btn-row">
+          <button class="btn btn-soft" id="btnFresh">Start fresh</button>
+          <button class="btn btn-soft" id="btnDemo">Load demo data</button>
+          <button class="btn btn-soft" id="btnExportJson">Export JSON</button>
+          <label class="btn btn-soft file-btn">Import JSON<input type="file" id="importFile" accept="application/json" hidden></label>
+          <button class="btn btn-soft" id="btnExportCsv">Export CSV</button>
+          <button class="btn btn-danger" id="btnClear">Clear all data</button>
+        </div>
+        <p class="muted">Demo data is clearly labeled and can be removed with Start fresh. Export before clearing if you want a backup.</p>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>About</h2></div>
+        <p><strong>Meterly</strong> is a free, local-first, open source dashboard. A simple meter for every AI tool.</p>
+        <p>Created by <a href="https://mdomarmakki.com" target="_blank" rel="noopener">MD Omar Makki</a> (<a href="https://omarmakki.com" target="_blank" rel="noopener">OmarMakki.Com</a>). Maintained by <a href="https://techmakki.com" target="_blank" rel="noopener">Tech Makki</a>.</p>
+        <p class="muted">Not affiliated with OpenAI, Google, Perplexity, Anthropic, Meta, DeepSeek, xAI or any other AI provider. Product names and icons belong to their owners and are used only to identify each service.</p>
+      </div>
+    </section>
+
+    <footer class="main-credit">
+      Meterly v0.1.0, free and open source. Created by <a href="https://mdomarmakki.com" target="_blank" rel="noopener">MD Omar Makki</a>, maintained by <a href="https://techmakki.com" target="_blank" rel="noopener">Tech Makki</a>.
+    </footer>
+  </main>
+</div>
+
+<nav class="bottom-nav" aria-label="Mobile">
+  <button class="nav-btn active" data-view="overview"><span>◈</span>Home</button>
+  <button class="nav-btn" data-view="providers"><span>▦</span>Providers</button>
+  <button class="nav-btn" data-view="activity"><span>☰</span>Activity</button>
+  <button class="nav-btn" data-view="insights"><span>✦</span>Insights</button>
+  <button class="nav-btn" data-view="sync"><span>⇅</span>Sync</button>
+  <button class="nav-btn" data-view="settings"><span>⚙</span>Settings</button>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>
